@@ -65,7 +65,7 @@ class TestInitialization:
         book = LocalOrderbook("  ethusdt  ")
         assert book.symbol == "ETHUSDT"
         assert book.scale == 100_000_000
-        assert book.is_ready() is False
+        assert book.is_ready is False
         assert book.get_best_bid() is None
         assert book.get_best_ask() is None
         assert book.get_top_levels(5) == ([], [])
@@ -99,7 +99,7 @@ class TestApplySnapshot:
         )
         book.apply_snapshot(snap)
 
-        assert book.is_ready() is True
+        assert book.is_ready is True
         assert book.get_best_bid() == PriceLevel(100, 10)
         assert book.get_best_ask() == PriceLevel(101, 15)
 
@@ -135,7 +135,7 @@ class TestApplySnapshot:
         )
         synced_book.apply_snapshot(new_snap)
 
-        assert synced_book.is_ready() is True
+        assert synced_book.is_ready is True
         assert synced_book.get_top_levels(10) == ([PriceLevel(200, 5)], [PriceLevel(201, 8)])
 
     @pytest.mark.parametrize(
@@ -163,7 +163,7 @@ class TestApplySnapshot:
         book = LocalOrderbook("ETHUSDT")
         with pytest.raises(ValueError):
             book.apply_snapshot(make_snapshot(**kwargs))
-        assert book.is_ready() is False
+        assert book.is_ready is False
 
     @pytest.mark.parametrize(
         "bad_snapshot",
@@ -185,7 +185,7 @@ class TestApplySnapshot:
             synced_book.apply_snapshot(bad_snapshot)
 
         # Sổ lệnh cũ vẫn nguyên vẹn, không bị ghi dở dang
-        assert synced_book.is_ready() is True
+        assert synced_book.is_ready is True
         assert synced_book.get_top_levels(10) == before_levels
 
         # Mốc ID cũ (100) vẫn nguyên vẹn -> diff bắc cầu từ 101 vẫn áp dụng được
@@ -235,7 +235,7 @@ class TestReadQueriesAndReset:
 
         assert synced_book.symbol == "ETHUSDT"
         assert synced_book.scale == 100_000_000
-        assert synced_book.is_ready() is False
+        assert synced_book.is_ready is False
         assert synced_book.get_best_bid() is None
         assert synced_book.get_best_ask() is None
         assert synced_book.get_top_levels(5) == ([], [])
@@ -245,7 +245,7 @@ class TestReadQueriesAndReset:
 
         # Nạp lại snapshot mới hoạt động bình thường
         synced_book.apply_snapshot(make_snapshot(last_update_id=300))
-        assert synced_book.is_ready() is True
+        assert synced_book.is_ready is True
 
 
 # =====================================================================
@@ -256,7 +256,7 @@ class TestApplyDiffProtocol:
     def test_diff_before_snapshot_returns_not_synced(self):
         book = LocalOrderbook("ETHUSDT")
         assert book.apply_diff(make_diff()) == DiffApplyResult.NOT_SYNCED
-        assert book.is_ready() is False
+        assert book.is_ready is False
 
     @pytest.mark.parametrize(
         "bad_diff",
@@ -277,7 +277,7 @@ class TestApplyDiffProtocol:
         self, synced_book: LocalOrderbook, bad_diff: OrderbookDiff
     ):
         assert synced_book.apply_diff(bad_diff) == DiffApplyResult.INVALID_DATA
-        assert synced_book.is_ready() is False
+        assert synced_book.is_ready is False
         # Các gói hợp lệ phía sau cũng phải bị chặn cho tới khi resync
         assert synced_book.apply_diff(make_diff(101, 101)) == DiffApplyResult.NOT_SYNCED
 
@@ -354,7 +354,7 @@ class TestApplyDiffProtocol:
         assert synced_book.apply_diff(
             make_diff(102, 105, bids=[(100, 999)])
         ) == DiffApplyResult.GAP_DETECTED
-        assert synced_book.is_ready() is False
+        assert synced_book.is_ready is False
         assert synced_book.apply_diff(make_diff(106, 107)) == DiffApplyResult.NOT_SYNCED
 
     def test_subsequent_diffs_enforce_strict_continuity(self, synced_book: LocalOrderbook):
@@ -363,20 +363,20 @@ class TestApplyDiffProtocol:
 
         # Gói cũ đến trễ giữa chừng (u <= 105) vẫn bỏ qua êm đẹp
         assert synced_book.apply_diff(make_diff(102, 105)) == DiffApplyResult.IGNORED_STALE
-        assert synced_book.is_ready() is True
+        assert synced_book.is_ready is True
 
         # Gói nối tiếp đúng U == 106 -> thành công, mốc mới là 110
         assert synced_book.apply_diff(make_diff(106, 110)) == DiffApplyResult.APPLIED
 
         # Gói chồng lấn ID (U=109 <= 110 < u=112) phải bị từ chối ở pha nối tiếp
         assert synced_book.apply_diff(make_diff(109, 112)) == DiffApplyResult.GAP_DETECTED
-        assert synced_book.is_ready() is False
+        assert synced_book.is_ready is False
 
     def test_gap_on_subsequent_diff_triggers_desynced(self, synced_book: LocalOrderbook):
         assert synced_book.apply_diff(make_diff(101, 105)) == DiffApplyResult.APPLIED
         # Nhảy cóc từ 105 lên 107 (mất 106)
         assert synced_book.apply_diff(make_diff(107, 110)) == DiffApplyResult.GAP_DETECTED
-        assert synced_book.is_ready() is False
+        assert synced_book.is_ready is False
 
 
 # =====================================================================
@@ -446,7 +446,7 @@ class TestPriceMutationsAndInvariants:
     ):
         res = synced_book.apply_diff(make_diff(101, 101, bids=bids, asks=asks))
         assert res == DiffApplyResult.CROSSED_BOOK
-        assert synced_book.is_ready() is False
+        assert synced_book.is_ready is False
         assert synced_book.get_best_bid() is None
         assert synced_book.get_best_ask() is None
         assert synced_book.apply_diff(make_diff(102, 102)) == DiffApplyResult.NOT_SYNCED
@@ -465,7 +465,7 @@ class TestFullLifecycleRecovery:
 
         # 2. Nạp snapshot lần 1 (ID=100)
         book.apply_snapshot(make_snapshot(last_update_id=100))
-        assert book.is_ready() is True
+        assert book.is_ready is True
 
         # 3. Nhận tin cũ -> gói bắc cầu -> gói nối tiếp
         assert book.apply_diff(make_diff(95, 100)) == DiffApplyResult.IGNORED_STALE
@@ -474,12 +474,12 @@ class TestFullLifecycleRecovery:
 
         # 4. Gặp sự cố rớt gói tin -> DESYNCED -> mọi gói sau bị chặn
         assert book.apply_diff(make_diff(108, 110)) == DiffApplyResult.GAP_DETECTED
-        assert book.is_ready() is False
+        assert book.is_ready is False
         assert book.apply_diff(make_diff(111, 112)) == DiffApplyResult.NOT_SYNCED
 
         # 5. Tầng điều phối gọi reset và nạp snapshot mới (ID=200)
         book.reset()
-        assert book.is_ready() is False
+        assert book.is_ready is False
         book.apply_snapshot(
             make_snapshot(
                 last_update_id=200,
@@ -487,7 +487,7 @@ class TestFullLifecycleRecovery:
                 asks=[(501, 15), (502, 25)],
             )
         )
-        assert book.is_ready() is True
+        assert book.is_ready is True
 
         # 6. Sau resync, cơ chế bắc cầu phải hoạt động lại từ đầu (U=198 <= 201 <= u=204)
         assert book.apply_diff(make_diff(195, 200)) == DiffApplyResult.IGNORED_STALE

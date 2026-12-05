@@ -15,8 +15,8 @@ class PriceLevel(NamedTuple):
 class OrderbookSnapshot:
     final_update_id: int
     local_time_ms: int
-    asks: list[PriceLevel]
-    bids: list[PriceLevel]
+    asks: tuple[PriceLevel]
+    bids: tuple[PriceLevel]
     
 @dataclass(frozen=True)
 class OrderbookDiff:
@@ -25,8 +25,8 @@ class OrderbookDiff:
     exchange_time_ms: int   # E: thời gian sự kiện phát sinh trên máy chủ sàn
     local_time_ms: int
     
-    asks: list[PriceLevel]
-    bids: list[PriceLevel]
+    asks: tuple[PriceLevel]
+    bids: tuple[PriceLevel]
     prev_final_update_id: int | None = None
 
 class DiffApplyResult(Enum):

@@ -57,6 +57,10 @@ class LocalOrderbook:
     def scale(self):
         return self._scale
     
+    @property 
+    def last_update_id(self):
+        return self.last_update_id
+    
     # Apply Snapshot vào LocalOrderbook
     def apply_snapshot(self, snapshot: OrderbookSnapshot):
         
@@ -205,10 +209,11 @@ class LocalOrderbook:
     
     
     # Sup
+    @property
     def is_ready(self):
         if (self._status == SYN_STATUS.INITIALIZED and 
-            len(self._bid_levels) >= 0 and 
-            len(self._ask_levels) >= 0):
+            len(self._bid_levels) > 0 and 
+            len(self._ask_levels) > 0):
                 return True
         
         return False
@@ -223,14 +228,14 @@ class LocalOrderbook:
         self._status = SYN_STATUS.UNINITIALIZED        
     
     def get_best_bid(self) -> PriceLevel | None:
-        if not self.is_ready():
+        if not self.is_ready:
             return None
         
         price, quant = self._bid_levels.peekitem(-1)
         return PriceLevel(price, quant)
             
     def get_best_ask(self) -> PriceLevel | None:
-        if not self.is_ready():
+        if not self.is_ready:
             return None
             
         price, quant = self._ask_levels.peekitem(0)
@@ -240,7 +245,7 @@ class LocalOrderbook:
         if depth <= 0:
             raise ValueError(f"INVALID depth! {depth} <= 0")
 
-        if not self.is_ready():
+        if not self.is_ready:
             return [], []
 
         best_bids = [

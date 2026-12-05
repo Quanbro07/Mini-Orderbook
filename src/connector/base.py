@@ -33,16 +33,6 @@ class BaseExchangeConnector(ABC):
     
         if scale <= 0:
             raise ValueError(f"INVALID! Scale {scale} must be possitive")
-        
-        
-        scaled_value = Decimal(value_str) * Decimal(scale)
-
-        if scaled_value != scaled_value.to_integral_value():    
-            raise ValueError(f"Value {value_str} has more decimals places than {scale}")
-        
-        if thousands_sep is not None and decimal_sep == thousands_sep:
-            raise ValueError("decimal_sep và thousands_sep cannot be the same")
-        
         cleaned = value_str.strip()
         
         if not cleaned:    
@@ -53,6 +43,10 @@ class BaseExchangeConnector(ABC):
         
         if decimal_sep != ".":
             cleaned = cleaned.replace(decimal_sep, ".")
+        
+
+        
+
         
         try:
             dec = Decimal(cleaned)
