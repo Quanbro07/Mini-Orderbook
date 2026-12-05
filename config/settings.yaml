@@ -1,0 +1,9 @@
+exchange: binance_spot
+symbol: BTCUSDT
+scale: 100000000
+ws_url: wss://stream.binance.com:9443/ws/btcusdt@depth@100ms
+rest_url: https://api.binance.com/api/v3/depth
+snapshot_limit: 1000
+queue_maxsize: 5000
+reconnect_min_delay_sec: 1.0
+reconnect_max_delay_sec: 30.0
