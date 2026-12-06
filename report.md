@@ -98,7 +98,6 @@ Dữ liệu thu live trên cặp **`BTCUSDT`** tốc độ **`100ms`** liên t�
 | **`5s`** | LightGBM                         | Train / Val / **Test** | `0.1859` / `0.1754` / **`0.1513`** | `0.0216` / `0.0131` / **`+0.0026`** | `56.69%` / `56.54%` / **`53.08%`** | Overfit khi tỷ lệ tín hiệu/nhiễu thấp                    |
 
 *\*`$R^2$` âm của `obi_1` đơn lẻ ở `1s` là hiệu ứng thang đo: `obi_1 ∈ [-1, 1]` chưa hiệu chỉnh về biên độ `bps` thực tế của `fwd_ret_1s_bps`.*
-![alt text](figs/reality_check.png)
 
 ### 4.3. So sánh với Chuỗi thời gian cổ điển: Lưới `1s` không chồng lấn (`4,065` giây Test)
 
@@ -126,6 +125,7 @@ Giả lập vào lệnh Market 2 chiều (Long Top $k\%$, Short Bottom $k\%$) th
 | **`5s`** | **`Top/Bot 1%`** |  **812**  | **67.24%** | **`+1.1144`** | **`+1.0909`** |   **`-0.9091`**   |   **`-18.9091`**   |
 
 **Ở `Top/Bot 50%` khung `1s`, nhiều tick BTC đứng yên (`gross_returns == 0.0`) nên `win_rate` (`> 0`) thấp hơn `DirAcc` (`!= 0`).*
+![alt text](figs/reality_check.png)
 
 ---
 
