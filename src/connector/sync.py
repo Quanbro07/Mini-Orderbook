@@ -30,8 +30,7 @@ class OrderbookSyncManager:
         self.orderbook = orderbook
         self.on_update = on_update
         
-        if on_reset is not None:
-            self.on_reset = on_reset
+        self.on_reset = on_reset
         
     def check_stop_and_raise_error(self, message):
         if message is self.STOP:
@@ -126,8 +125,10 @@ class OrderbookSyncManager:
         
         while True:
             
-            # Làm sạch orderbook
+            # Làm sạch orderbook và báo về tầng trên (ví dụ extractor.reset())
             self.orderbook.reset()
+            if self.on_reset is not None:
+                self.on_reset()
             
             # Bấm giờ
             started_at = time.monotonic()
